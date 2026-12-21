@@ -85,6 +85,11 @@ Use the language menu to switch between English, French and German.
 
 ![Categories](docs/screenshots/categories.png)
 
+## API Documentation
+
+- [Architecture](docs/API_ARCHITECTURE.md)
+- [Business document](docs/API_BUSINESS.md)
+
 ## Struts features and where to find them
 
 | Feature | Where |
