@@ -1,0 +1,78 @@
+<%-- Page header shared by every screen (static include). Set #pageTitle before including it. --%>
+<%@ taglib prefix="s" uri="/struts-tags" %>
+<!DOCTYPE html>
+<html lang="<s:property value="locale.language"/>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><s:property value="#pageTitle"/> · <s:text name="app.name"/></title>
+    <%-- <s:webjar> (new in Struts 7) resolves a version-less WebJar path, and Struts serves it under /static/webjars/ --%>
+    <link rel="stylesheet" href="<s:webjar path="bootstrap/css/bootstrap.min.css"/>">
+    <link rel="stylesheet" href="<s:webjar path="bootstrap-icons/font/bootstrap-icons.min.css"/>">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<nav class="navbar navbar-expand-lg bg-dark border-bottom border-body" data-bs-theme="dark">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="<s:url action="list" namespace="/products"/>">
+            <i class="bi bi-box-seam me-1"></i><s:text name="app.name"/>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="<s:text name="nav.toggle"/>">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link<s:if test="#activeNav == 'products'"> active</s:if>"
+                       href="<s:url action="list" namespace="/products"/>"><i class="bi bi-list-ul me-1"></i><s:text name="nav.products"/></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link<s:if test="#activeNav == 'new'"> active</s:if>"
+                       href="<s:url action="edit" namespace="/products"/>"><i class="bi bi-plus-circle me-1"></i><s:text name="nav.newProduct"/></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link<s:if test="#activeNav == 'categories'"> active</s:if>"
+                       href="<s:url action="categories" namespace="/"/>"><i class="bi bi-tags me-1"></i><s:text name="nav.categories"/></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link<s:if test="#activeNav == 'dashboard'"> active</s:if>"
+                       href="<s:url action="dashboard" namespace="/"/>"><i class="bi bi-speedometer2 me-1"></i><s:text name="nav.dashboard"/></a>
+                </li>
+            </ul>
+            <%-- i18n: the i18n interceptor reads request_locale and keeps the choice in the session.
+                 The links reload the current page (GET) or, after a POST, go to the product list. --%>
+            <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false" id="languageMenu">
+                    <i class="bi bi-translate me-1"></i><s:text name="lang.current"/>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageMenu">
+                    <s:iterator value="#{'en':'English', 'fr':'Français', 'de':'Deutsch'}">
+                        <s:url var="langGetUrl" includeParams="get"><s:param name="request_locale" value="key"/></s:url>
+                        <s:url var="langListUrl" action="list" namespace="/products"><s:param name="request_locale" value="key"/></s:url>
+                        <li><a class="dropdown-item" lang="<s:property value="key"/>"
+                               href="${pageContext.request.method == 'POST' ? langListUrl : langGetUrl}"><s:property value="value"/></a></li>
+                    </s:iterator>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 flex-grow-1">
+    <%-- Flash messages: action messages/errors, carried over redirects by the store interceptor --%>
+    <s:if test="hasActionMessages()">
+        <div class="alert alert-success alert-dismissible fade show d-flex" role="alert" id="flash-messages">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <div><s:iterator value="actionMessages"><span class="d-block"><s:property/></span></s:iterator></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </s:if>
+    <s:if test="hasActionErrors()">
+        <div class="alert alert-danger alert-dismissible fade show d-flex" role="alert" id="flash-errors">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div><s:iterator value="actionErrors"><span class="d-block"><s:property/></span></s:iterator></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </s:if>

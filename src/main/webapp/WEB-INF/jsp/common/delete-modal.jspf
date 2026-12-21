@@ -1,0 +1,25 @@
+<%--
+  One delete confirmation dialog per page, with one CSRF token. Buttons with data-delete-id / data-delete-name
+  fill it in (static/js/app.js). Set #deleteAction / #deleteNamespace before including it.
+  (Each <s:token> replaces the previous token in the session, so a page must not render one form per row.)
+--%>
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <s:form action="%{#deleteAction}" namespace="%{#deleteNamespace}" method="post" cssClass="modal-content" id="deleteForm">
+            <s:token/>
+            <input type="hidden" name="id" value="" data-delete-target="id">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="deleteModalTitle"><i class="bi bi-trash3 text-danger me-2"></i><s:text name="delete.title"/></h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <s:text name="delete.question"/>&nbsp;<strong data-delete-target="name"></strong>?
+                <div class="form-text"><s:text name="delete.irreversible"/></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><s:text name="button.cancel"/></button>
+                <button type="submit" class="btn btn-danger" id="confirmDelete"><i class="bi bi-trash3 me-1"></i><s:text name="button.delete"/></button>
+            </div>
+        </s:form>
+    </div>
+</div>

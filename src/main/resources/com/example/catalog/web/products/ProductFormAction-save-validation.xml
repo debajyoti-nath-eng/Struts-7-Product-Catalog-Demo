@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE validators PUBLIC
+        "-//Apache Struts//XWork Validator 1.0.3//EN"
+        "https://struts.apache.org/dtds/xwork-validator-1.0.3.dtd">
+<!--
+  XML validation for ProductFormAction when it runs as the "save" action:
+  file name = <ActionClass>-<action name>-validation.xml, next to the class on the classpath.
+  Messages come from the resource bundle (key=...), so they are translated.
+-->
+<validators>
+    <field name="product.sku">
+        <!-- A text that SkuConverter cannot convert is reported by the conversionError interceptor
+             (key invalid.fieldvalue.product.sku); struts.validators.skipValidatorsOnConversionError then
+             skips the validators below, so the user sees one message, not two. -->
+        <field-validator type="required">
+            <message key="product.sku.required"/>
+        </field-validator>
+    </field>
+
+    <field name="product.name">
+        <field-validator type="requiredstring" short-circuit="true">
+            <message key="product.name.required"/>
+        </field-validator>
+        <field-validator type="stringlength">
+            <param name="minLength">3</param>
+            <param name="maxLength">120</param>
+            <message key="product.name.length"/>
+        </field-validator>
+    </field>
+
+    <field name="categoryId">
+        <field-validator type="required">
+            <message key="product.category.required"/>
+        </field-validator>
+    </field>
+
+    <field name="product.price">
+        <field-validator type="required" short-circuit="true">
+            <message key="product.price.required"/>
+        </field-validator>
+        <field-validator type="fieldexpression">
+            <param name="expression"><![CDATA[product.price > 0 && product.price < 1000000]]></param>
+            <message key="product.price.range"/>
+        </field-validator>
+    </field>
+
+    <field name="product.quantity">
+        <field-validator type="int">
+            <param name="min">0</param>
+            <param name="max">100000</param>
+            <message key="product.quantity.range"/>
+        </field-validator>
+    </field>
+
+    <field name="product.description">
+        <field-validator type="stringlength">
+            <param name="maxLength">2000</param>
+            <message key="product.description.length"/>
+        </field-validator>
+    </field>
+
+    <!-- Non-field validator: a business rule over two fields -->
+    <validator type="expression">
+        <param name="expression"><![CDATA[!(product.active && product.quantity == 0)]]></param>
+        <message key="product.active.noStock"/>
+    </validator>
+</validators>

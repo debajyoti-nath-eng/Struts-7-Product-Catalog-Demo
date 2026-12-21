@@ -1,0 +1,15 @@
+<%-- Page footer shared by every screen (static include). --%>
+</main>
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container d-flex flex-wrap justify-content-between small text-secondary">
+        <span><s:text name="app.footer"/></span>
+        <%-- actionTimeMs is set by the custom RequestTimingInterceptor --%>
+        <s:if test="#request.actionTimeMs != null">
+            <span id="action-time"><i class="bi bi-stopwatch me-1"></i><s:text name="app.actionTime"><s:param value="#request.actionTimeMs"/></s:text></span>
+        </s:if>
+    </div>
+</footer>
+<script src="<s:webjar path="bootstrap/js/bootstrap.bundle.min.js"/>"></script>
+<script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
+</body>
+</html>

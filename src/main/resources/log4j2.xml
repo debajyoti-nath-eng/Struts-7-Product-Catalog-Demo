@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level %-40.40c{1.} - %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Logger name="com.example.catalog" level="INFO"/>
+        <!-- DEBUG shows the time of every action (RequestTimingInterceptor) -->
+        <Logger name="com.example.catalog.web.interceptor" level="INFO"/>
+        <Logger name="org.apache.struts2" level="WARN"/>
+        <Logger name="org.hibernate" level="WARN"/>
+        <!-- The built-in Hibernate connection pool warns that it is not for production: known, it is a demo -->
+        <Logger name="org.hibernate.orm.connections.pooling" level="ERROR"/>
+        <Logger name="org.eclipse.jetty" level="INFO"/>
+        <Root level="WARN">
+            <AppenderRef ref="console"/>
+        </Root>
+    </Loggers>
+</Configuration>

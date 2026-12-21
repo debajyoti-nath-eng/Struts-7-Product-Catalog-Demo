@@ -1,0 +1,2 @@
+<%-- A sortable column header. Inside an iterator over {property : message key}. --%>
+<a class="link-body-emphasis text-decoration-none" href="<s:url action="list" includeParams="get"><s:param name="sort" value="key"/><s:param name="dir" value="nextDir(key)"/><s:param name="page" value="1"/></s:url>"><s:text name="%{value}"/><s:if test="sort == key"><i class="bi <s:if test="dir == 'asc'">bi-caret-up-fill</s:if><s:else>bi-caret-down-fill</s:else> ms-1 small"></i></s:if></a>

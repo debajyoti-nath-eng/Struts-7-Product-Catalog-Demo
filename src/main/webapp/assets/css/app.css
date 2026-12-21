@@ -1,0 +1,22 @@
+/* Small additions to Bootstrap 5.3 */
+.product-thumb {
+    max-height: 120px;
+}
+
+.product-image-pane {
+    min-height: 260px;
+}
+
+.product-image {
+    max-height: 360px;
+    object-fit: contain;
+}
+
+#productTable td code,
+#productDetails code {
+    color: var(--bs-emphasis-color);
+}
+
+.navbar-brand .bi {
+    color: var(--bs-warning);
+}

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 6.0//EN"
+        "https://struts.apache.org/dtds/struts-6.0.dtd">
+<!--
+  XML configuration of the catalog. The products screens are mapped here; the categories, dashboard and
+  /api JSON actions are mapped by the Convention plugin (package com.example.catalog.actions).
+-->
+<struts>
+    <!-- ===== Framework constants ===== -->
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <!-- Global resource bundle: messages.properties, messages_fr.properties, messages_de.properties -->
+    <constant name="struts.custom.i18n.resources" value="messages"/>
+    <constant name="struts.locale" value="en"/>
+    <!-- Look messages up in the global bundles only (no per-class bundles): simpler and faster -->
+    <constant name="struts.localizedTextProvider" value="global-only"/>
+    <!-- Bootstrap markup is written by hand, so the tags render plain HTML -->
+    <constant name="struts.ui.theme" value="simple"/>
+    <!-- URLs without the .action extension: /products/list -->
+    <constant name="struts.action.extension" value=",action"/>
+    <!-- Our own static files (/assets) are served by the container, not by Struts -->
+    <constant name="struts.action.excludePattern" value="/assets/.*"/>
+    <!-- Struts 7 WebJars support: <s:webjar> resolves version-less paths, Struts serves them under /static/webjars -->
+    <constant name="struts.webjars.enabled" value="true"/>
+    <constant name="struts.webjars.allowlist" value="bootstrap,bootstrap-icons"/>
+    <!-- OGNL allowlist (on by default since Struts 6.4/7): tags may only call into these classes/packages -->
+    <constant name="struts.allowlist.packageNames" value="com.example.catalog.model,com.example.catalog.service"/>
+    <constant name="struts.allowlist.classes" value="java.util.Locale"/>
+    <constant name="struts.enable.DynamicMethodInvocation" value="false"/>
+    <!-- Whole multipart request at most 5 MB; per-file limits are on the actionFileUpload interceptor -->
+    <constant name="struts.multipart.maxSize" value="5242880"/>
+    <!-- A field that failed type conversion gets only the conversion error, not also "required" etc. -->
+    <constant name="struts.validators.skipValidatorsOnConversionError" value="true"/>
+
+    <!-- Convention plugin: only the "actions" package, results under /WEB-INF/content/, our base package -->
+    <constant name="struts.convention.package.locators" value="actions"/>
+    <constant name="struts.convention.package.locators.basePackage" value="com.example.catalog"/>
+    <constant name="struts.convention.result.path" value="/WEB-INF/content/"/>
+    <constant name="struts.convention.default.parent.package" value="catalog-base"/>
+
+    <!-- ===== Shared package: interceptor stacks, global results and exception mappings ===== -->
+    <package name="catalog-base" extends="json-default" abstract="true">
+        <interceptors>
+            <!-- Custom interceptor -->
+            <interceptor name="requestTiming" class="com.example.catalog.web.interceptor.RequestTimingInterceptor">
+                <param name="slowThresholdMs">500</param>
+            </interceptor>
+
+            <!-- Every request: timing, flash messages, then the framework's default stack -->
+            <interceptor-stack name="catalogStack">
+                <interceptor-ref name="requestTiming"/>
+                <!-- Flash messages: keeps action messages/errors across a redirect (post/redirect/get) -->
+                <interceptor-ref name="store">
+                    <param name="operationMode">AUTOMATIC</param>
+                </interceptor-ref>
+                <interceptor-ref name="defaultStack">
+                    <param name="exception.logEnabled">true</param>
+                    <param name="exception.logLevel">WARN</param>
+                    <param name="actionFileUpload.allowedTypes">image/png,image/jpeg,image/gif,image/webp</param>
+                    <param name="actionFileUpload.allowedExtensions">.png,.jpg,.jpeg,.gif,.webp</param>
+                    <param name="actionFileUpload.maximumSize">1048576</param>
+                </interceptor-ref>
+            </interceptor-stack>
+
+            <!-- State-changing requests: same as above plus the synchronizer-token (CSRF) check.
+                 httpMethod runs before token so that a GET gets "method not allowed", not "invalid token". -->
+            <interceptor-stack name="catalogSecureStack">
+                <interceptor-ref name="requestTiming"/>
+                <interceptor-ref name="store">
+                    <param name="operationMode">AUTOMATIC</param>
+                </interceptor-ref>
+                <interceptor-ref name="httpMethod"/>
+                <interceptor-ref name="token"/>
+                <interceptor-ref name="defaultStack">
+                    <param name="exception.logEnabled">true</param>
+                    <param name="exception.logLevel">WARN</param>
+                    <param name="actionFileUpload.allowedTypes">image/png,image/jpeg,image/gif,image/webp</param>
+                    <param name="actionFileUpload.allowedExtensions">.png,.jpg,.jpeg,.gif,.webp</param>
+                    <param name="actionFileUpload.maximumSize">1048576</param>
+                </interceptor-ref>
+            </interceptor-stack>
+        </interceptors>
+
+        <default-interceptor-ref name="catalogStack"/>
+
+        <global-results>
+            <result name="error">/WEB-INF/jsp/errors/error.jsp</result>
+            <result name="notFound">/WEB-INF/jsp/errors/not-found.jsp</result>
+            <result name="stale">/WEB-INF/jsp/errors/stale.jsp</result>
+            <!-- returned by the token interceptor -->
+            <result name="invalid.token">/WEB-INF/jsp/errors/invalid-token.jsp</result>
+            <!-- returned by the httpMethod interceptor (@HttpPost / @HttpGet) -->
+            <result name="bad-request">/WEB-INF/jsp/errors/bad-request.jsp</result>
+        </global-results>
+
+        <!-- Exception mapping: the exception interceptor (first in defaultStack) catches these -->
+        <global-exception-mappings>
+            <exception-mapping exception="com.example.catalog.service.NotFoundException" result="notFound"/>
+            <exception-mapping exception="com.example.catalog.service.StaleDataException" result="stale"/>
+            <exception-mapping exception="java.lang.Exception" result="error"/>
+        </global-exception-mappings>
+    </package>
+
+    <!-- ===== Root: "/" redirects to the product list (redirect result) ===== -->
+    <package name="root" namespace="/" extends="catalog-base">
+        <default-action-ref name="index"/>
+        <action name="index">
+            <result type="redirect">/products/list</result>
+        </action>
+    </package>
+
+    <!-- ===== Products: XML-configured actions ===== -->
+    <package name="products" namespace="/products" extends="catalog-base">
+        <default-action-ref name="list"/>
+
+        <action name="list" class="com.example.catalog.web.products.ProductListAction">
+            <result>/WEB-INF/jsp/products/list.jsp</result>
+        </action>
+
+        <action name="view" class="com.example.catalog.web.products.ProductViewAction">
+            <result>/WEB-INF/jsp/products/view.jsp</result>
+        </action>
+
+        <!-- GET: show the empty or filled-in form (the input method is excluded from validation) -->
+        <action name="edit" class="com.example.catalog.web.products.ProductFormAction" method="input">
+            <result name="input">/WEB-INF/jsp/products/form.jsp</result>
+        </action>
+
+        <!-- POST: CSRF token + upload + conversion + validation (ProductFormAction-save-validation.xml) -->
+        <action name="save" class="com.example.catalog.web.products.ProductFormAction" method="save">
+            <interceptor-ref name="catalogSecureStack"/>
+            <result name="input">/WEB-INF/jsp/products/form.jsp</result>
+            <result type="redirectAction">
+                <param name="actionName">view</param>
+                <param name="id">${product.id}</param>
+            </result>
+        </action>
+
+        <action name="delete" class="com.example.catalog.web.products.ProductDeleteAction">
+            <interceptor-ref name="catalogSecureStack"/>
+            <result type="redirectAction">list</result>
+        </action>
+
+        <!-- Stream result: the uploaded picture -->
+        <action name="image" class="com.example.catalog.web.products.ProductImageAction">
+            <result type="stream">
+                <param name="contentType">${contentType}</param>
+                <param name="contentLength">${contentLength}</param>
+                <param name="inputName">imageStream</param>
+                <param name="contentDisposition">inline</param>
+                <param name="allowCaching">true</param>
+            </result>
+        </action>
+    </package>
+</struts>
