@@ -87,8 +87,10 @@ Use the language menu to switch between English, French and German.
 
 ## API Documentation
 
-- [Architecture](docs/API_ARCHITECTURE.md)
-- [Business document](docs/API_BUSINESS.md)
+- [Solution architecture](docs/ARCHITECTURE.md)
+- [Business architecture](docs/BUSINESS.md)
+- [API architecture](docs/API_ARCHITECTURE.md)
+- [API business document](docs/API_BUSINESS.md)
 
 ## Struts features and where to find them
 
